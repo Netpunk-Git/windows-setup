@@ -48,8 +48,11 @@ if ($fcExe) {
     $cache = Get-Content (Join-Path $cfg 'fancontrol\CACHE') -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json
     $target = if ($cache.CustomConfigFolder) { $cache.CustomConfigFolder } else { $fcConf }
     if ($target -like 'C:\Users\*\Documents*') {
-        # Pfad auf den aktuellen Benutzer umbiegen
+        # Pfad auf den aktuellen Benutzer umbiegen und in CACHE eintragen,
+        # damit FanControl die Konfiguration auch bei anderem Kontonamen findet
         $target = [Environment]::GetFolderPath('MyDocuments')
+        $cache.CustomConfigFolder = $target
+        $cache | ConvertTo-Json -Depth 10 | Set-Content -Path (Join-Path $fcConf 'CACHE') -Encoding UTF8
     }
     New-Item -ItemType Directory -Path $target -Force | Out-Null
     Get-ChildItem (Join-Path $cfg 'fancontrol') -Filter '*.json' |
