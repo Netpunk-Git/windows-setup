@@ -7,7 +7,7 @@
 #
 #  BEHALTEN (nicht in der Liste): Microsoft Store, Terminal, Rechner,
 #  Notepad, Paint, Fotos, Snipping Tool, Xbox/Game Bar, Kamera, Uhr,
-#  Outlook (neu), OneNote, To Do, Quick Assist.
+#  OneNote, To Do, Quick Assist.
 # =====================================================================
 
 $Remove = @(
@@ -37,6 +37,7 @@ $Remove = @(
     'Microsoft.Wallet'                          # Wallet
     'microsoft.windowscommunicationsapps'       # Mail und Kalender (abgekuendigt)
     'Microsoft.YourPhone'                       # Smartphone-Link
+    'Microsoft.OutlookForWindows'               # Outlook (neu) - wird nicht gebraucht
 )
 
 foreach ($name in $Remove) {

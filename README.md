@@ -49,11 +49,12 @@ Optionen: `-SkipSystem`, `-SkipApps`, `-SkipUser`, `-SkipSoftware`, `-SkipRestor
 | NVIDIA App | Direktdownload von NVIDIA (nicht in winget), aktualisiert sich danach selbst |
 | Logitech G HUB (Maus) | winget |
 | Logi Tune (Kamera) | winget |
-| Microsoft 365 | Office Deployment Tool mit `configs/office/office.xml` |
+| Microsoft 365: nur Word und Excel | Office Deployment Tool mit `configs/office/office.xml` |
+| Microsoft Teams (Arbeit) | winget `Microsoft.Teams` |
 
 Liste anpassen: `$Winget` in `scripts/software.ps1`.
 
-**Microsoft 365:** `office.xml` installiert die Variante für die Arbeitslizenz (E3/E5, `O365ProPlusRetail`), 64 Bit, Deutsch, ohne OneDrive und Skype. Anmelden mit dem Arbeitskonto. Bei einem Lizenzwechsel die Product ID in der Datei anpassen, sonst lässt sich Office nicht aktivieren.
+**Microsoft 365:** `office.xml` installiert die Variante für die Arbeitslizenz (E3/E5, `O365ProPlusRetail`), 64 Bit, Deutsch, **nur Word und Excel**. Ausgeschlossen: Outlook (klassisch und neu), PowerPoint, Access, Publisher, OneNote, OneDrive, Skype. Eine App zurückholen: die passende `ExcludeApp`-Zeile in `office.xml` löschen und den Befehl erneut ausführen. Anmelden mit dem Arbeitskonto. Bei einem Lizenzwechsel die Product ID in der Datei anpassen, sonst lässt sich Office nicht aktivieren.
 
 ## Kein Autostart
 
@@ -102,8 +103,8 @@ Die Apps entfernt der Generator über seine eigenen Häkchen, `scripts/apps.ps1`
 - Treiber aus `C:\Drivers` installieren, falls vorhanden
 
 **Apps (`scripts/apps.ps1`)**
-- Entfernt: Clipchamp, News, Wetter, Bing Search, Copilot, Cortana, Dev Home, Family, Feedback Hub, Hilfe, Tipps, Karten, Mixed Reality, 3D Viewer, Paint 3D, Filme & TV, Office-Hub, Kontakte, Power Automate, Skype, Solitaire, Teams (privat), Sprachrekorder, Wallet, Mail und Kalender, Smartphone-Link, OneDrive
-- Behalten: Store, Terminal, Rechner, Notepad, Paint, Fotos, Snipping Tool, Xbox und Game Bar, Kamera, Uhr, Outlook (neu), OneNote, To Do, Quick Assist
+- Entfernt: Clipchamp, News, Wetter, Bing Search, Copilot, Outlook (neu), Cortana, Dev Home, Family, Feedback Hub, Hilfe, Tipps, Karten, Mixed Reality, 3D Viewer, Paint 3D, Filme & TV, Office-Hub, Kontakte, Power Automate, Skype, Solitaire, Teams (privat), Sprachrekorder, Wallet, Mail und Kalender, Smartphone-Link, OneDrive
+- Behalten: Store, Terminal, Rechner, Notepad, Paint, Fotos, Snipping Tool, Xbox und Game Bar, Kamera, Uhr, OneNote, To Do, Quick Assist
 
 **Benutzer (`scripts/user.ps1`)**
 - Keine Desktopsymbole

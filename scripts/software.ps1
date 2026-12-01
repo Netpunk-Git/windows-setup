@@ -18,6 +18,7 @@ $Winget = [ordered]@{
     'NVIDIA Broadcast'        = 'Nvidia.Broadcast'
     'Logitech G HUB (Maus)'   = 'Logitech.GHUB'
     'Logi Tune (Kamera)'      = 'Logitech.LogiTune'
+    'Microsoft Teams (Arbeit)'= 'Microsoft.Teams'
     'Office Deployment Tool'  = 'Microsoft.OfficeDeploymentTool'
 }
 
@@ -62,11 +63,15 @@ if (Test-Path $spotify) {
 
 # --- Microsoft 365 ueber das Office Deployment Tool ---------------------
 $odt = Join-Path $env:ProgramW6432 'OfficeDeploymentTool\setup.exe'
-$officeInstalled = Test-Path 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration'
-if ($officeInstalled) {
-    Say 'Microsoft 365 ist schon da'
+$c2r = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction SilentlyContinue
+# Aktuell ist, wenn Office da ist und die ausgeschlossenen Apps zur office.xml passen
+# (Stichprobe: PowerPoint muss ausgeschlossen sein). Sonst neu konfigurieren -
+# das entfernt z.B. Outlook/PowerPoint aus einer bestehenden Installation.
+$officeCurrent = $c2r -and ([string]$c2r.'O365ProPlusRetail.ExcludedApps' -like '*powerpoint*')
+if ($officeCurrent) {
+    Say 'Microsoft 365 (Word, Excel) ist schon da'
 } elseif (Test-Path $odt) {
-    Say 'Installiere Microsoft 365 (dauert einige Minuten) ...'
+    Say 'Installiere Microsoft 365: Word und Excel (dauert einige Minuten) ...'
     $xml = Join-Path $Src 'configs\office\office.xml'
     Start-Process -FilePath $odt -ArgumentList "/configure `"$xml`"" -Wait
 } else {
