@@ -1,32 +1,78 @@
 # windows-setup
 
-Meine Windows-11-Einstellungen als Code: schlank, ohne KI-Ballast, ohne Werbung, aber ohne an Systemkomponenten herumzuschrauben, die Updates kaputt machen.
+Mein PC als Code: Windows-Einstellungen, Standard-Software, Profile für Afterburner und FanControl, Updates. Schlank, ohne KI-Ballast und Werbung, aber ohne an Systemkomponenten herumzuschrauben, die Updates kaputt machen.
+
+## Neuinstallation: Stick + ein Befehl
+
+1. Windows vom Stick installieren (offizielle ISO + `autounattend.xml` vom Oktober). Der Stick kümmert sich um Konto, App-Auswahl und Treiber.
+2. Nach dem ersten Login: Internet verbinden, PowerShell mit dem **eigenen Konto** über **Als Administrator ausführen** öffnen und starten:
+
+   ```powershell
+   irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1 | iex
+   ```
+
+3. Neu starten und den Befehl **nochmal** ausführen. Windows Update liefert nach einem Neustart oft weitere Updates nach. Wiederholen, bis nichts mehr kommt.
+4. Danach Brave: `irm https://raw.githubusercontent.com/Netpunk-Git/brave-setup/main/install.ps1 | iex`
+
+Der Stick muss nie neu gebaut werden: Alles, was sich seit Oktober geändert hat, kommt aus dem Repo.
+
+### Was der Befehl in welcher Reihenfolge macht
+
+| Teil | Skript | Was |
+|---|---|---|
+| System | `scripts/system.ps1` | Richtlinien, KI aus, Drucker-Ballast und Altlasten weg, Treiber vom Stick |
+| Apps | `scripts/apps.ps1` | Vorinstallierte Apps und OneDrive entfernen |
+| Benutzer | `scripts/user.ps1` | Explorer, Startmenü, Taskleiste, Kontextmenü, Tastatur |
+| Software | `scripts/software.ps1` | Standard-Software installieren (siehe unten) |
+| Profile | `scripts/restore.ps1` | Afterburner- und FanControl-Einstellungen zurückspielen |
+| Updates | `scripts/updates.ps1` | Windows Update inkl. Treiber, Store-Apps, alle Programme |
+
+Einzelne Teile überspringen, z.B. nur Updates ohne Software:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1))) -SkipSoftware -SkipRestore
+```
+
+Optionen: `-SkipSystem`, `-SkipApps`, `-SkipUser`, `-SkipSoftware`, `-SkipRestore`, `-SkipUpdates`. Protokoll: `C:\ProgramData\windows-setup\setup.log`.
+
+## Standard-Software
+
+| Programm | Quelle |
+|---|---|
+| Discord, Steam, Battle.net, VLC | winget |
+| MSI Center (Monitoring) | winget `MSI.MSICenter` |
+| MSI Afterburner + RivaTuner Statistics Server | winget |
+| FanControl | winget `Rem0o.FanControl` |
+| NVIDIA Broadcast | winget |
+| NVIDIA App | Direktdownload von NVIDIA (nicht in winget), aktualisiert sich danach selbst |
+| Logitech G HUB (Maus) | winget |
+| Logi Tune (Kamera) | winget |
+| Microsoft 365 | Office Deployment Tool mit `configs/office/office.xml` |
+
+Liste anpassen: `$Winget` in `scripts/software.ps1`.
+
+**Microsoft 365:** `office.xml` installiert die private Variante (`O365HomePremRetail`, Single/Family), 64 Bit, Deutsch, ohne OneDrive und Skype. Bei einer Business-Lizenz die Product ID in der Datei ändern, sonst lässt sich Office nicht aktivieren.
+
+## Profile von Afterburner und FanControl
+
+Die Einstellungen liegen in `configs/`:
+
+- `configs/afterburner/`: komplette `Profiles`-Ordner (Kurven, Übertaktung, OSD). Afterburner ordnet die Datei über die Geräte-ID der Grafikkarte zu. Gilt also für genau diese RTX 5090.
+- `configs/fancontrol/`: `CACHE` (App-Einstellungen), `userConfig.json` und die aktive Konfiguration (z.B. `Ben Flux Pro.json`). Die aktive Konfiguration wird in den Dokumente-Ordner gelegt, weil FanControl sie dort sucht.
+
+**Neu sichern**, wenn du etwas an Kurven oder Profilen änderst (PowerShell als Administrator):
+
+```powershell
+irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/backup.ps1 | iex
+```
+
+Das legt `pc-configs.zip` auf den Desktop. Die Datei an Claude schicken, dann kommt sie ins Repo.
+
+**Achtung beim Mainboard- oder GPU-Tausch:** Die FanControl-Sensoren und die Afterburner-Datei hängen an der Hardware. Nach einem Tausch neu einrichten und neu sichern.
 
 ## Auf einem laufenden Windows
 
-PowerShell mit dem **eigenen Konto** über **Als Administrator ausführen** öffnen:
-
-```powershell
-irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1 | iex
-```
-
-Nach großen Funktionsupdates einfach erneut ausführen, das Skript ist idempotent. Einzelne Teile lassen sich überspringen:
-
-```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1))) -SkipApps
-```
-
-Optionen: `-SkipSystem`, `-SkipApps`, `-SkipUser`.
-
-## Bei einer Neuinstallation
-
-Empfohlener Ablauf:
-
-1. Mit dem Stick (offizielle ISO + `autounattend.xml`) Windows installieren. Der Stick kümmert sich um Konto, App-Auswahl und Treiber.
-2. Nach dem ersten Login PowerShell als Administrator öffnen und den Einzeiler von oben ausführen.
-3. Neu starten.
-
-So kommt die Konfiguration immer aus der aktuellen Version im Repo, und der Stick muss nicht neu gebaut werden, wenn sich hier etwas ändert.
+Derselbe Befehl, er ist idempotent. Bereits installierte Programme werden übersprungen, Einstellungen einfach erneut gesetzt.
 
 ### Optional: Skripte direkt in den Stick einbauen
 
@@ -65,6 +111,8 @@ Die Apps entfernt der Generator über seine eigenen Häkchen, `scripts/apps.ps1`
 
 ## Einmalig von Hand
 
+- **Anmelden:** Discord, Steam, Battle.net, Microsoft 365, NVIDIA App, G HUB.
+- **Autostart prüfen:** Afterburner und FanControl legen ihren Autostart erst an, wenn man ihn in der App einmal einschaltet. Nach dem ersten Start kurz prüfen.
 - **Screenshots nicht automatisch speichern:** Snipping Tool öffnen → ⋯ → Einstellungen → „Screenshots automatisch speichern“ aus. Dafür gibt es keine Richtlinie und keinen dokumentierten Registry-Wert, die Einstellung liegt in der App selbst. Danach landen Screenshots mit Druck oder Win+Shift+S nur noch in der Zwischenablage. Ausnahme: Win+Druck speichert immer, das ist fest in Windows eingebaut.
 
 ## Bewusst nicht drin

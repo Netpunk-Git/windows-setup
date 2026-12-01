@@ -1,0 +1,23 @@
+{
+  "CurrentConfigFileName": "Ben Flux Pro.json",
+  "CustomConfigFolder": "C:\\Users\\Ben\\Documents",
+  "Main": {
+    "CultureSymbol": "en",
+    "DisableDonationPopup": false,
+    "DisablePawnIoPopup": false,
+    "FirstLaunch": false,
+    "FontFamily": "Default (MaterialDesign)",
+    "Height": 1405,
+    "Left": 320,
+    "LeftDrawerOpen": true,
+    "PopupShownDateTime": "2026-11-18T06:08:55.3777543+01:00",
+    "StartMinimized": true,
+    "Top": 183.5,
+    "Width": 2573,
+    "WindowState": 2
+  },
+  "Updater": {
+    "CheckForUpdateAtStartup": true,
+    "DisablePopupVersionNumber": 0
+  }
+}

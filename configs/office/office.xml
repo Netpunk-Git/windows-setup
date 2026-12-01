@@ -1,0 +1,22 @@
+<!--
+  Microsoft 365 Installation ueber das Office Deployment Tool.
+  Product ID:
+    O365HomePremRetail  = Microsoft 365 Single/Family (privat)
+    O365BusinessRetail  = Microsoft 365 Business Standard/Premium
+    O365ProPlusRetail   = Microsoft 365 Apps for enterprise (E3/E5)
+  Die falsche ID laesst sich nicht aktivieren.
+-->
+<Configuration>
+  <Add OfficeClientEdition="64" Channel="Current">
+    <Product ID="O365HomePremRetail">
+      <Language ID="de-de" />
+      <ExcludeApp ID="Groove" />
+      <ExcludeApp ID="Lync" />
+      <ExcludeApp ID="OneDrive" />
+      <ExcludeApp ID="Bing" />
+    </Product>
+  </Add>
+  <Updates Enabled="TRUE" Channel="Current" />
+  <Display Level="None" AcceptEULA="TRUE" />
+  <Property Name="AUTOACTIVATE" Value="1" />
+</Configuration>

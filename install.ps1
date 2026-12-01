@@ -1,20 +1,26 @@
 <#
   Windows Setup
   -------------
-  Setzt meine Windows-Einstellungen auf einem laufenden System.
-  Idempotent: kann nach jedem Funktionsupdate erneut laufen.
+  Bringt einen frisch vom Stick installierten (oder laufenden) PC auf
+  meinen Stand: Einstellungen, Software, Tool-Profile, Updates.
+  Idempotent: kann beliebig oft laufen, z.B. nach jedem Neustart oder
+  Funktionsupdate.
 
   Aufruf (PowerShell als Administrator, mit dem eigenen Konto):
     irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1 | iex
 
   Mit Optionen:
-    & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1))) -SkipApps
+    & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1))) -SkipSoftware
 
   Optionen:
-    -SkipSystem   keine systemweiten Einstellungen/Features
-    -SkipApps     keine vorinstallierten Apps entfernen
-    -SkipUser     keine Benutzereinstellungen
+    -SkipSystem     keine systemweiten Einstellungen/Features
+    -SkipApps       keine vorinstallierten Apps entfernen
+    -SkipUser       keine Benutzereinstellungen
+    -SkipSoftware   keine Standard-Software installieren
+    -SkipRestore    Afterburner-/FanControl-Profile nicht zurueckspielen
+    -SkipUpdates    keine Windows-/Treiber-/Programm-Updates
 
+  Protokoll: C:\ProgramData\windows-setup\setup.log
   Bewusst ASCII (keine Umlaute) fuer Windows PowerShell 5.1.
 #>
 param(
@@ -22,18 +28,17 @@ param(
     [string]$Branch = 'main',
     [switch]$SkipSystem,
     [switch]$SkipApps,
-    [switch]$SkipUser
+    [switch]$SkipUser,
+    [switch]$SkipSoftware,
+    [switch]$SkipRestore,
+    [switch]$SkipUpdates
 )
 
 $ErrorActionPreference = 'Stop'
-$Version = '1.0.0'
+$Version = '1.1.0'
 
 function Step($m) { Write-Host ""; Write-Host "  [ $m ]" -ForegroundColor Green }
 function Say ($m) { Write-Host "  > $m" -ForegroundColor Green }
-
-Write-Host ""
-Write-Host "  WINDOWS SETUP v$Version" -ForegroundColor Green
-Write-Host "  -----------------------" -ForegroundColor Green
 
 # --- Adminrechte ------------------------------------------------------
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -42,49 +47,76 @@ if (-not ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal
     return
 }
 
-# --- Quelldateien -----------------------------------------------------
-Step 'Dateien'
-if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot 'scripts\user.ps1'))) {
-    $Src = $PSScriptRoot
-    Say "Nutze lokale Dateien aus $Src"
-} else {
-    $tmp = Join-Path $env:TEMP "windows-setup-$([guid]::NewGuid().ToString('N'))"
-    New-Item -ItemType Directory -Path $tmp | Out-Null
-    $zip = Join-Path $tmp 'repo.zip'
-    $url = "https://github.com/$Repo/archive/refs/heads/$Branch.zip"
-    Say "Lade $url"
-    Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
-    Expand-Archive -Path $zip -DestinationPath $tmp -Force
-    $Src = (Get-ChildItem $tmp -Directory | Select-Object -First 1).FullName
-}
+$logDir = Join-Path $env:ProgramData 'windows-setup'
+New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+Start-Transcript -Path (Join-Path $logDir 'setup.log') -Append | Out-Null
 
-# Teilskripte als Scriptblock starten (unabhaengig von der ExecutionPolicy)
-function Invoke-Part([string]$file) {
-    $code = Get-Content -Path (Join-Path $Src "scripts\$file") -Raw
-    $ErrorActionPreference = 'Continue'
-    & ([scriptblock]::Create($code))
-}
-
-# --- Teile ausfuehren -------------------------------------------------
-if (-not $SkipSystem) {
-    Step 'System'
-    Invoke-Part 'system.ps1'
-    Say 'Widgets, KI (Recall, Copilot, Click to Do), Drucker-Ballast, Altlasten, PowerShell 2.0'
-}
-if (-not $SkipApps) {
-    Step 'Apps'
-    Invoke-Part 'apps.ps1'
-    Say 'Vorinstallierte Apps bereinigt'
-}
-if (-not $SkipUser) {
-    Step 'Benutzer'
-    Invoke-Part 'user.ps1'
-    Say 'Explorer, Startmenue, Taskleiste, Kontextmenue, Werbung, Tastatur'
-}
-
-Step 'Fertig'
-Say 'Einige Features (PowerShell 2.0, Recall, Drucker) brauchen einen Neustart.'
 Write-Host ""
-Write-Host "  Einmalig von Hand:" -ForegroundColor Green
-Write-Host "   Snipping Tool -> ... -> Einstellungen -> 'Screenshots automatisch speichern' aus" -ForegroundColor Green
-Write-Host ""
+Write-Host "  WINDOWS SETUP v$Version" -ForegroundColor Green
+Write-Host "  -----------------------" -ForegroundColor Green
+
+try {
+    # --- Quelldateien -------------------------------------------------
+    Step 'Dateien'
+    if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot 'scripts\user.ps1'))) {
+        $Src = $PSScriptRoot
+        Say "Nutze lokale Dateien aus $Src"
+    } else {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $tmp = Join-Path $env:TEMP "windows-setup-$([guid]::NewGuid().ToString('N'))"
+        New-Item -ItemType Directory -Path $tmp | Out-Null
+        $zip = Join-Path $tmp 'repo.zip'
+        $url = "https://github.com/$Repo/archive/refs/heads/$Branch.zip"
+        Say "Lade $url"
+        Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+        Expand-Archive -Path $zip -DestinationPath $tmp -Force
+        $Src = (Get-ChildItem $tmp -Directory | Select-Object -First 1).FullName
+    }
+
+    # Teilskripte als Scriptblock starten (unabhaengig von der ExecutionPolicy)
+    function Invoke-Part([string]$file) {
+        $code = Get-Content -Path (Join-Path $Src "scripts\$file") -Raw
+        $ErrorActionPreference = 'Continue'
+        & ([scriptblock]::Create($code))
+    }
+
+    # --- Teile --------------------------------------------------------
+    if (-not $SkipSystem) {
+        Step 'System'
+        Invoke-Part 'system.ps1'
+        Say 'Widgets, KI, Drucker-Ballast, Altlasten, PowerShell 2.0, Treiber vom Stick'
+    }
+    if (-not $SkipApps) {
+        Step 'Apps entfernen'
+        Invoke-Part 'apps.ps1'
+    }
+    if (-not $SkipUser) {
+        Step 'Benutzer'
+        Invoke-Part 'user.ps1'
+        Say 'Explorer, Startmenue, Taskleiste, Kontextmenue, Werbung, Tastatur'
+    }
+    if (-not $SkipSoftware) {
+        Step 'Software'
+        Invoke-Part 'software.ps1'
+    }
+    if (-not $SkipRestore) {
+        Step 'Profile'
+        Invoke-Part 'restore.ps1'
+    }
+    if (-not $SkipUpdates) {
+        Step 'Updates'
+        Invoke-Part 'updates.ps1'
+    }
+
+    Step 'Fertig'
+    Say 'Neu starten und den Befehl danach nochmal ausfuehren, bis keine Updates mehr kommen.'
+    Write-Host ""
+    Write-Host "  Einmalig von Hand:" -ForegroundColor Green
+    Write-Host "   - Snipping Tool -> ... -> Einstellungen -> 'Screenshots automatisch speichern' aus" -ForegroundColor Green
+    Write-Host "   - Anmelden: Discord, Steam, Battle.net, Microsoft 365, NVIDIA App, G HUB" -ForegroundColor Green
+    Write-Host "   - Afterburner und FanControl: 'Mit Windows starten' einmal pruefen" -ForegroundColor Green
+    Write-Host ""
+}
+finally {
+    Stop-Transcript | Out-Null
+}
