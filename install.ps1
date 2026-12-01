@@ -85,3 +85,6 @@ if (-not $SkipUser) {
 Step 'Fertig'
 Say 'Einige Features (PowerShell 2.0, Recall, Drucker) brauchen einen Neustart.'
 Write-Host ""
+Write-Host "  Einmalig von Hand:" -ForegroundColor Green
+Write-Host "   Snipping Tool -> ... -> Einstellungen -> 'Screenshots automatisch speichern' aus" -ForegroundColor Green
+Write-Host ""

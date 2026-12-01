@@ -18,7 +18,17 @@ Nach großen Funktionsupdates einfach erneut ausführen, das Skript ist idempote
 
 Optionen: `-SkipSystem`, `-SkipApps`, `-SkipUser`.
 
-## Bei einer Neuinstallation (Unattend-Generator)
+## Bei einer Neuinstallation
+
+Empfohlener Ablauf:
+
+1. Mit dem Stick (offizielle ISO + `autounattend.xml`) Windows installieren. Der Stick kümmert sich um Konto, App-Auswahl und Treiber.
+2. Nach dem ersten Login PowerShell als Administrator öffnen und den Einzeiler von oben ausführen.
+3. Neu starten.
+
+So kommt die Konfiguration immer aus der aktuellen Version im Repo, und der Stick muss nicht neu gebaut werden, wenn sich hier etwas ändert.
+
+### Optional: Skripte direkt in den Stick einbauen
 
 Im [Unattend-Generator von schneegans.de](https://schneegans.de/windows/unattend-generator/) ganz unten bei den eigenen Skripten:
 
@@ -52,6 +62,10 @@ Die Apps entfernt der Generator über seine eigenen Häkchen, `scripts/apps.ps1`
 - Keine Bing-Vorschläge in der Suche
 - Keine Werbung, Tipps und still nachinstallierten Apps
 - NumLock an, Einrastfunktion (5× Shift) aus
+
+## Einmalig von Hand
+
+- **Screenshots nicht automatisch speichern:** Snipping Tool öffnen → ⋯ → Einstellungen → „Screenshots automatisch speichern“ aus. Dafür gibt es keine Richtlinie und keinen dokumentierten Registry-Wert, die Einstellung liegt in der App selbst. Danach landen Screenshots mit Druck oder Win+Shift+S nur noch in der Zwischenablage. Ausnahme: Win+Druck speichert immer, das ist fest in Windows eingebaut.
 
 ## Bewusst nicht drin
 
