@@ -2,7 +2,56 @@
 
 Mein PC als Code: Windows-Einstellungen, Standard-Software, Profile für Afterburner und FanControl, Updates. Schlank, ohne KI-Ballast und Werbung, aber ohne an Systemkomponenten herumzuschrauben, die Updates kaputt machen.
 
-## Neuinstallation: Stick + ein Befehl
+## How-to: PC neu aufsetzen
+
+Annahme: Hardware und Softwarekatalog sind unverändert. Genau diese Schritte, in dieser Reihenfolge.
+
+**Auf dem alten System**
+
+1. PowerShell als Administrator öffnen und die Tool-Einstellungen sichern:
+   ```powershell
+   irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/backup.ps1 | iex
+   ```
+2. `pc-configs.zip` vom Desktop an Claude schicken und warten, bis sie im Repo ist.
+
+**Windows installieren**
+
+3. Installationsstick einstecken, PC neu starten, mit **F11** ins Bootmenü und den **UEFI**-Eintrag des Sticks wählen.
+4. Bei der Partitionierung nur die Partitionen der **WD SN8100 (8 TB)** löschen und Windows dort installieren. Die zweite Platte nicht anfassen.
+5. Setup durchlaufen lassen und mit dem lokalen Konto anmelden.
+
+**Einrichten**
+
+6. LAN-Kabel einstecken (Internet muss da sein).
+7. PowerShell mit dem eigenen Konto über **Als Administrator ausführen** öffnen:
+   ```powershell
+   irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1 | iex
+   ```
+8. Neu starten.
+9. Schritt 7 wiederholen und danach neu starten, bis am Ende **keine** gelbe Meldung „Neustart noetig“ mehr erscheint.
+10. PowerShell als Administrator öffnen und Brave einrichten:
+    ```powershell
+    irm https://raw.githubusercontent.com/Netpunk-Git/brave-setup/main/install.ps1 | iex
+    ```
+11. Brave starten, `brave://extensions` öffnen, **Entwicklermodus** einschalten, **Entpackte Erweiterung laden** und nacheinander wählen:
+    - `%LOCALAPPDATA%\BraveSetup\extensions\theme-terminal`
+    - `%LOCALAPPDATA%\BraveSetup\extensions\google-newtab`
+12. In Brave `brave://settings/braveSync/setup` öffnen, **Ich habe einen Sync-Code** wählen und den Code aus 1Password eingeben.
+
+**Einmalig von Hand**
+
+13. **MSI Afterburner** öffnen → Einstellungen → Haken bei **Mit Windows starten** einmal entfernen und wieder setzen → OK.
+14. **FanControl** öffnen → PawnIO-Abfrage bestätigen → Einstellungen → **Start with Windows** einschalten.
+15. **Snipping Tool** öffnen → ⋯ → Einstellungen → **Screenshots automatisch speichern** aus.
+16. Einstellungen → Apps → **Standard-Apps**: Brave als Browser und für PDF festlegen.
+17. Anmelden: **Word** und **Teams** mit dem Arbeitskonto, dazu Discord, Steam, Battle.net, Spotify, NVIDIA App und G HUB.
+18. Das Übergangskennwort aus dem Stick ändern (Einstellungen → Konten → Anmeldeoptionen) und die Kopien der Antwortdatei löschen: in PowerShell als Administrator `Remove-Item C:\Windows\Panther\unattend*.xml -Force`.
+
+**Abschluss**
+
+19. Neu starten und prüfen: Afterburner und FanControl laufen unten rechts im Infobereich, Discord, Steam, Battle.net, Spotify und Teams starten **nicht** mit.
+
+## Neuinstallation: Stick + ein Befehl (Details)
 
 1. Windows vom Stick installieren (offizielle ISO + `autounattend.xml` vom Oktober). Der Stick kümmert sich um Konto, App-Auswahl und Treiber.
 2. Nach dem ersten Login: Internet verbinden, PowerShell mit dem **eigenen Konto** über **Als Administrator ausführen** öffnen und starten:
