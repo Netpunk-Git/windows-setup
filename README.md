@@ -4,52 +4,44 @@ Mein PC als Code: Windows-Einstellungen, Standard-Software, Profile für Afterbu
 
 ## How-to: PC neu aufsetzen
 
-Annahme: Hardware und Softwarekatalog sind unverändert. Genau diese Schritte, in dieser Reihenfolge.
-
-**Auf dem alten System**
-
-1. PowerShell als Administrator öffnen und die Tool-Einstellungen sichern:
-   ```powershell
-   irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/backup.ps1 | iex
-   ```
-2. `pc-configs.zip` vom Desktop an Claude schicken und warten, bis sie im Repo ist.
+Annahme: Hardware und Softwarekatalog sind unverändert. Genau diese Schritte, in dieser Reihenfolge. Die Einstellungen für Afterburner und FanControl kommen aus dem Repo (Stand: 1. Dezember 2026).
 
 **Windows installieren**
 
-3. Installationsstick einstecken, PC neu starten, mit **F11** ins Bootmenü und den **UEFI**-Eintrag des Sticks wählen.
-4. Bei der Partitionierung nur die Partitionen der **WD SN8100 (8 TB)** löschen und Windows dort installieren. Die zweite Platte nicht anfassen.
-5. Setup durchlaufen lassen und mit dem lokalen Konto anmelden.
+1. Installationsstick einstecken, PC neu starten, mit **F11** ins Bootmenü und den **UEFI**-Eintrag des Sticks wählen.
+2. Bei der Partitionierung nur die Partitionen der **WD SN8100 (8 TB)** löschen und Windows dort installieren. Die zweite Platte nicht anfassen.
+3. Setup durchlaufen lassen und mit dem lokalen Konto anmelden.
 
 **Einrichten**
 
-6. LAN-Kabel einstecken (Internet muss da sein).
-7. PowerShell mit dem eigenen Konto über **Als Administrator ausführen** öffnen:
+4. LAN-Kabel einstecken (Internet muss da sein).
+5. PowerShell mit dem eigenen Konto über **Als Administrator ausführen** öffnen:
    ```powershell
    irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1 | iex
    ```
-8. Neu starten.
-9. Schritt 7 wiederholen und danach neu starten, bis am Ende **keine** gelbe Meldung „Neustart noetig“ mehr erscheint.
-10. PowerShell als Administrator öffnen und Brave einrichten:
+6. Neu starten.
+7. Schritt 5 wiederholen und danach neu starten, bis am Ende **keine** gelbe Meldung „Neustart noetig“ mehr erscheint.
+8. PowerShell als Administrator öffnen und Brave einrichten:
     ```powershell
     irm https://raw.githubusercontent.com/Netpunk-Git/brave-setup/main/install.ps1 | iex
     ```
-11. Brave starten, `brave://extensions` öffnen, **Entwicklermodus** einschalten, **Entpackte Erweiterung laden** und nacheinander wählen:
+9. Brave starten, `brave://extensions` öffnen, **Entwicklermodus** einschalten, **Entpackte Erweiterung laden** und nacheinander wählen:
     - `%LOCALAPPDATA%\BraveSetup\extensions\theme-terminal`
     - `%LOCALAPPDATA%\BraveSetup\extensions\google-newtab`
-12. In Brave `brave://settings/braveSync/setup` öffnen, **Ich habe einen Sync-Code** wählen und den Code aus 1Password eingeben.
+10. In Brave `brave://settings/braveSync/setup` öffnen, **Ich habe einen Sync-Code** wählen und den Code aus 1Password eingeben.
 
 **Einmalig von Hand**
 
-13. **MSI Afterburner** öffnen → Einstellungen → Haken bei **Mit Windows starten** einmal entfernen und wieder setzen → OK.
-14. **FanControl** öffnen → PawnIO-Abfrage bestätigen → Einstellungen → **Start with Windows** einschalten.
-15. **Snipping Tool** öffnen → ⋯ → Einstellungen → **Screenshots automatisch speichern** aus.
-16. Einstellungen → Apps → **Standard-Apps**: Brave als Browser und für PDF festlegen.
-17. Anmelden: **Word** und **Teams** mit dem Arbeitskonto, dazu Discord, Steam, Battle.net, Spotify, NVIDIA App und G HUB.
-18. Das Übergangskennwort aus dem Stick ändern (Einstellungen → Konten → Anmeldeoptionen) und die Kopien der Antwortdatei löschen: in PowerShell als Administrator `Remove-Item C:\Windows\Panther\unattend*.xml -Force`.
+11. **MSI Afterburner** öffnen → Einstellungen → Haken bei **Mit Windows starten** einmal entfernen und wieder setzen → OK.
+12. **FanControl** öffnen → PawnIO-Abfrage bestätigen → Einstellungen → **Start with Windows** einschalten.
+13. **Snipping Tool** öffnen → ⋯ → Einstellungen → **Screenshots automatisch speichern** aus.
+14. Einstellungen → Apps → **Standard-Apps**: Brave als Browser und für PDF festlegen.
+15. Anmelden: **Word** und **Teams** mit dem Arbeitskonto, dazu Discord, Steam, Battle.net, Spotify, NVIDIA App und G HUB.
+16. Das Übergangskennwort aus dem Stick ändern (Einstellungen → Konten → Anmeldeoptionen) und die Kopien der Antwortdatei löschen: in PowerShell als Administrator `Remove-Item C:\Windows\Panther\unattend*.xml -Force`.
 
 **Abschluss**
 
-19. Neu starten und prüfen: Afterburner und FanControl laufen unten rechts im Infobereich, Discord, Steam, Battle.net, Spotify und Teams starten **nicht** mit.
+17. Neu starten und prüfen: Afterburner und FanControl laufen unten rechts im Infobereich, Discord, Steam, Battle.net, Spotify und Teams starten **nicht** mit.
 
 ## Neuinstallation: Stick + ein Befehl (Details)
 
@@ -116,7 +108,7 @@ Die Einstellungen liegen in `configs/`:
 - `configs/afterburner/`: komplette `Profiles`-Ordner (Kurven, Übertaktung, OSD). Afterburner ordnet die Datei über die Geräte-ID der Grafikkarte zu. Gilt also für genau diese RTX 5090.
 - `configs/fancontrol/`: `CACHE` (App-Einstellungen), `userConfig.json` und die aktive Konfiguration (z.B. `Ben Flux Pro.json`). Die aktive Konfiguration wird in den Dokumente-Ordner gelegt, weil FanControl sie dort sucht.
 
-**Neu sichern**, wenn du etwas an Kurven oder Profilen änderst (PowerShell als Administrator):
+**Neu sichern**, aber nur wenn du in Afterburner oder FanControl etwas an Kurven oder Profilen geändert hast, und zwar direkt danach, nicht erst vor dem Neuaufsetzen (PowerShell als Administrator):
 
 ```powershell
 irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/backup.ps1 | iex
