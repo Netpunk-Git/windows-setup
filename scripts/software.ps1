@@ -41,6 +41,25 @@ foreach ($name in $Winget.Keys) {
     if ($LASTEXITCODE -ne 0) { Warn "${name}: winget Code $LASTEXITCODE - bitte im Log pruefen" }
 }
 
+# --- Spotify (Installer verweigert Adminrechte) ------------------------
+# Wird ueber eine einmalige geplante Aufgabe als normaler Benutzer
+# (ohne Adminrechte) installiert.
+$spotify = Join-Path $env:APPDATA 'Spotify\Spotify.exe'
+if (Test-Path $spotify) {
+    Say 'Spotify ist schon da'
+} else {
+    Say 'Installiere Spotify (als normaler Benutzer) ...'
+    $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    $act  = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/c winget install --id Spotify.Spotify -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity'
+    $prin = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+    Register-ScheduledTask -TaskName 'windows-setup-spotify' -Action $act -Principal $prin -Force | Out-Null
+    Start-ScheduledTask -TaskName 'windows-setup-spotify'
+    $t = 0
+    while ((Get-ScheduledTask -TaskName 'windows-setup-spotify').State -eq 'Running' -and $t -lt 300) { Start-Sleep 5; $t += 5 }
+    Unregister-ScheduledTask -TaskName 'windows-setup-spotify' -Confirm:$false
+    if (-not (Test-Path $spotify)) { Warn 'Spotify nicht gefunden - ggf. normal (ohne Admin) nachinstallieren: winget install Spotify.Spotify' }
+}
+
 # --- Microsoft 365 ueber das Office Deployment Tool ---------------------
 $odt = Join-Path $env:ProgramW6432 'OfficeDeploymentTool\setup.exe'
 $officeInstalled = Test-Path 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration'

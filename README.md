@@ -25,6 +25,7 @@ Der Stick muss nie neu gebaut werden: Alles, was sich seit Oktober geändert hat
 | Benutzer | `scripts/user.ps1` | Explorer, Startmenü, Taskleiste, Kontextmenü, Tastatur |
 | Software | `scripts/software.ps1` | Standard-Software installieren (siehe unten) |
 | Profile | `scripts/restore.ps1` | Afterburner- und FanControl-Einstellungen zurückspielen |
+| Autostart | `scripts/autostart.ps1` | Discord, Steam, Battle.net, Spotify, Teams aus dem Autostart |
 | Updates | `scripts/updates.ps1` | Windows Update inkl. Treiber, Store-Apps, alle Programme |
 
 Einzelne Teile überspringen, z.B. nur Updates ohne Software:
@@ -33,13 +34,14 @@ Einzelne Teile überspringen, z.B. nur Updates ohne Software:
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1))) -SkipSoftware -SkipRestore
 ```
 
-Optionen: `-SkipSystem`, `-SkipApps`, `-SkipUser`, `-SkipSoftware`, `-SkipRestore`, `-SkipUpdates`. Protokoll: `C:\ProgramData\windows-setup\setup.log`.
+Optionen: `-SkipSystem`, `-SkipApps`, `-SkipUser`, `-SkipSoftware`, `-SkipRestore`, `-SkipAutostart`, `-SkipUpdates`. Protokoll: `C:\ProgramData\windows-setup\setup.log`.
 
 ## Standard-Software
 
 | Programm | Quelle |
 |---|---|
 | Discord, Steam, Battle.net, VLC | winget |
+| Spotify | winget, als normaler Benutzer (der Installer verweigert Adminrechte) |
 | MSI Center (Monitoring) | winget `MSI.MSICenter` |
 | MSI Afterburner + RivaTuner Statistics Server | winget |
 | FanControl | winget `Rem0o.FanControl` |
@@ -51,7 +53,11 @@ Optionen: `-SkipSystem`, `-SkipApps`, `-SkipUser`, `-SkipSoftware`, `-SkipRestor
 
 Liste anpassen: `$Winget` in `scripts/software.ps1`.
 
-**Microsoft 365:** `office.xml` installiert die private Variante (`O365HomePremRetail`, Single/Family), 64 Bit, Deutsch, ohne OneDrive und Skype. Bei einer Business-Lizenz die Product ID in der Datei ändern, sonst lässt sich Office nicht aktivieren.
+**Microsoft 365:** `office.xml` installiert die Variante für die Arbeitslizenz (E3/E5, `O365ProPlusRetail`), 64 Bit, Deutsch, ohne OneDrive und Skype. Anmelden mit dem Arbeitskonto. Bei einem Lizenzwechsel die Product ID in der Datei anpassen, sonst lässt sich Office nicht aktivieren.
+
+## Kein Autostart
+
+Discord, Steam, Battle.net, Spotify und Teams starten nicht mit Windows, sondern nur, wenn du sie aufrufst. `scripts/autostart.ps1` deaktiviert ihre Autostart-Einträge so wie der Task-Manager. Weil manche Programme den Eintrag erst beim ersten Start anlegen, läuft das Skript zusätzlich bei jeder Anmeldung (geplante Aufgabe `windows-setup-autostart`). Liste anpassen: `$Patterns` in `scripts/autostart.ps1`. Afterburner und FanControl bleiben im Autostart.
 
 ## Profile von Afterburner und FanControl
 
@@ -111,7 +117,7 @@ Die Apps entfernt der Generator über seine eigenen Häkchen, `scripts/apps.ps1`
 
 ## Einmalig von Hand
 
-- **Anmelden:** Discord, Steam, Battle.net, Microsoft 365, NVIDIA App, G HUB.
+- **Anmelden:** Discord, Steam, Battle.net, Spotify, NVIDIA App, G HUB, Microsoft 365 mit dem Arbeitskonto.
 - **Autostart prüfen:** Afterburner und FanControl legen ihren Autostart erst an, wenn man ihn in der App einmal einschaltet. Nach dem ersten Start kurz prüfen.
 - **Screenshots nicht automatisch speichern:** Snipping Tool öffnen → ⋯ → Einstellungen → „Screenshots automatisch speichern“ aus. Dafür gibt es keine Richtlinie und keinen dokumentierten Registry-Wert, die Einstellung liegt in der App selbst. Danach landen Screenshots mit Druck oder Win+Shift+S nur noch in der Zwischenablage. Ausnahme: Win+Druck speichert immer, das ist fest in Windows eingebaut.
 

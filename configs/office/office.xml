@@ -5,10 +5,12 @@
     O365BusinessRetail  = Microsoft 365 Business Standard/Premium
     O365ProPlusRetail   = Microsoft 365 Apps for enterprise (E3/E5)
   Die falsche ID laesst sich nicht aktivieren.
+  Aktuell: Arbeitslizenz (E3/E5) -> O365ProPlusRetail.
+  Anmelden in Word/Outlook mit dem Arbeitskonto.
 -->
 <Configuration>
   <Add OfficeClientEdition="64" Channel="Current">
-    <Product ID="O365HomePremRetail">
+    <Product ID="O365ProPlusRetail">
       <Language ID="de-de" />
       <ExcludeApp ID="Groove" />
       <ExcludeApp ID="Lync" />

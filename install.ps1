@@ -18,6 +18,7 @@
     -SkipUser       keine Benutzereinstellungen
     -SkipSoftware   keine Standard-Software installieren
     -SkipRestore    Afterburner-/FanControl-Profile nicht zurueckspielen
+    -SkipAutostart  Autostart von Discord, Steam & Co. nicht anfassen
     -SkipUpdates    keine Windows-/Treiber-/Programm-Updates
 
   Protokoll: C:\ProgramData\windows-setup\setup.log
@@ -31,11 +32,12 @@ param(
     [switch]$SkipUser,
     [switch]$SkipSoftware,
     [switch]$SkipRestore,
+    [switch]$SkipAutostart,
     [switch]$SkipUpdates
 )
 
 $ErrorActionPreference = 'Stop'
-$Version = '1.1.0'
+$Version = '1.2.0'
 
 function Step($m) { Write-Host ""; Write-Host "  [ $m ]" -ForegroundColor Green }
 function Say ($m) { Write-Host "  > $m" -ForegroundColor Green }
@@ -103,6 +105,19 @@ try {
         Step 'Profile'
         Invoke-Part 'restore.ps1'
     }
+    if (-not $SkipAutostart) {
+        Step 'Autostart'
+        Invoke-Part 'autostart.ps1'
+        # Zusaetzlich bei jeder Anmeldung pruefen: Discord & Co. legen ihren
+        # Autostart teils erst beim ersten Programmstart an.
+        $local = Join-Path $logDir 'autostart.ps1'
+        Copy-Item (Join-Path $Src 'scripts\autostart.ps1') $local -Force
+        $act  = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$local`""
+        $trg  = New-ScheduledTaskTrigger -AtLogOn -User $id.Name
+        $prin = New-ScheduledTaskPrincipal -UserId $id.Name -LogonType Interactive -RunLevel Highest
+        Register-ScheduledTask -TaskName 'windows-setup-autostart' -Action $act -Trigger $trg -Principal $prin -Force | Out-Null
+        Say 'Discord, Steam, Battle.net, Spotify, Teams: kein Autostart (wird bei jeder Anmeldung geprueft)'
+    }
     if (-not $SkipUpdates) {
         Step 'Updates'
         Invoke-Part 'updates.ps1'
@@ -113,7 +128,8 @@ try {
     Write-Host ""
     Write-Host "  Einmalig von Hand:" -ForegroundColor Green
     Write-Host "   - Snipping Tool -> ... -> Einstellungen -> 'Screenshots automatisch speichern' aus" -ForegroundColor Green
-    Write-Host "   - Anmelden: Discord, Steam, Battle.net, Microsoft 365, NVIDIA App, G HUB" -ForegroundColor Green
+    Write-Host "   - Anmelden: Discord, Steam, Battle.net, Spotify, NVIDIA App, G HUB" -ForegroundColor Green
+    Write-Host "   - Microsoft 365: Word oeffnen und mit dem Arbeitskonto anmelden" -ForegroundColor Green
     Write-Host "   - Afterburner und FanControl: 'Mit Windows starten' einmal pruefen" -ForegroundColor Green
     Write-Host ""
 }
