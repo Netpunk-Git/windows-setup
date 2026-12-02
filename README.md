@@ -25,23 +25,24 @@ Annahme: Hardware und Softwarekatalog sind unverändert. Genau diese Schritte, i
     ```powershell
     irm https://raw.githubusercontent.com/Netpunk-Git/brave-setup/main/install.ps1 | iex
     ```
-9. Brave starten, `brave://extensions` öffnen, **Entwicklermodus** einschalten, **Entpackte Erweiterung laden** und nacheinander wählen:
+9. In Brave `brave://settings/braveSync/setup` öffnen, **Ich habe einen Sync-Code** wählen und den Code aus 1Password eingeben. Erst Sync, dann das Theme: Beim Anmelden setzt Brave die Darstellung zurück.
+10. `brave://extensions` öffnen, **Entwicklermodus** einschalten, **Entpackte Erweiterung laden** und nacheinander wählen:
     - `%LOCALAPPDATA%\BraveSetup\extensions\theme-terminal`
     - `%LOCALAPPDATA%\BraveSetup\extensions\google-newtab`
-10. In Brave `brave://settings/braveSync/setup` öffnen, **Ich habe einen Sync-Code** wählen und den Code aus 1Password eingeben.
+11. `brave://settings/appearance` → **Abgerundete Ecken in Hauptelementen anzeigen** einschalten.
 
 **Einmalig von Hand**
 
-11. **MSI Afterburner** öffnen → Einstellungen → Haken bei **Mit Windows starten** einmal entfernen und wieder setzen → OK.
-12. **FanControl** öffnen → PawnIO-Abfrage bestätigen → Einstellungen → **Start with Windows** einschalten.
-13. **Snipping Tool** öffnen → ⋯ → Einstellungen → **Screenshots automatisch speichern** aus.
-14. Einstellungen → Apps → **Standard-Apps**: Brave als Browser und für PDF festlegen.
-15. Anmelden: **Word** und **Teams** mit dem Arbeitskonto, dazu Discord, Steam, Battle.net, Spotify, NVIDIA App und G HUB.
-16. Das Übergangskennwort aus dem Stick ändern (Einstellungen → Konten → Anmeldeoptionen) und die Kopien der Antwortdatei löschen: in PowerShell als Administrator `Remove-Item C:\Windows\Panther\unattend*.xml -Force`.
+12. **MSI Afterburner** öffnen → Einstellungen → Haken bei **Mit Windows starten** einmal entfernen und wieder setzen → OK.
+13. **FanControl** öffnen → PawnIO-Abfrage bestätigen → Einstellungen → **Start with Windows** einschalten.
+14. **Snipping Tool** öffnen → ⋯ → Einstellungen → **Screenshots automatisch speichern** aus.
+15. Einstellungen → Apps → **Standard-Apps**: Brave als Browser und für PDF festlegen.
+16. Anmelden: **Word** und **Teams** mit dem Arbeitskonto, dazu Discord, Steam, Battle.net, Spotify, NVIDIA App und G HUB.
+17. Das Übergangskennwort aus dem Stick ändern (Einstellungen → Konten → Anmeldeoptionen) und die Kopien der Antwortdatei löschen: in PowerShell als Administrator `Remove-Item C:\Windows\Panther\unattend*.xml -Force`.
 
 **Abschluss**
 
-17. Neu starten und prüfen: Afterburner und FanControl laufen unten rechts im Infobereich, Discord, Steam, Battle.net, Spotify und Teams starten **nicht** mit.
+18. Neu starten und prüfen: Afterburner und FanControl laufen unten rechts im Infobereich, Discord, Steam, Battle.net, Spotify und Teams starten **nicht** mit.
 
 ## Neuinstallation: Stick + ein Befehl (Details)
 
