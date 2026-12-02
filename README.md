@@ -105,7 +105,7 @@ Discord, Steam, Battle.net, Spotify und Teams starten nicht mit Windows, sondern
 
 ## Wallpaper
 
-Ein Motiv durchgehend über beide Monitore: die „Cosmic Cliffs“ im Carinanebel, aufgenommen vom James Webb Space Telescope (NIRCam + MIRI, 11264 × 3904 px). Gemeinfrei, Credit: NASA, ESA, CSA, STScI. Das Skript lädt das Original einmalig von der NASA (ca. 48 MB).
+Ein Motiv durchgehend über beide Monitore: „Earth at Night“ (Black Marble 2016), die Stadtlichter der Erde aus Satellitendaten, 13500 × 6750 px. Gemeinfrei, Credit: NASA Earth Observatory. Links Amerika, rechts Europa, Afrika, Asien und Australien, die Monitorkante liegt im Atlantik. Das Skript lädt das Original einmalig von der NASA (ca. 8 MB).
 
 Der 5K- und der 1440p-Monitor sind beide 27 Zoll groß, haben aber unterschiedlich viele Pixel. Damit das Motiv ohne Sprung über die Kante läuft, teilt `scripts/wallpaper.ps1` das Bild nach der echten Breite der Monitore auf und skaliert jede Hälfte für ihren Monitor. Die Anordnung liest es aus den Windows-Anzeigeeinstellungen.
 
@@ -115,7 +115,7 @@ Nur das Wallpaper neu setzen (z.B. nach Änderung der Monitoranordnung), PowerSh
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1))) -Only wallpaper
 ```
 
-Anpassen in `scripts/wallpaper.ps1`: Diagonalen je Auflösung (`$MonitorInches`), Rahmenabstand (`$BezelGapMm`), Bildausschnitt oben/unten (`$VerticalFocus`).
+Anpassen in `scripts/wallpaper.ps1`: Diagonalen je Auflösung (`$MonitorInches`), Rahmenabstand (`$BezelGapMm`), Bildausschnitt oben/unten (`$VerticalFocus`), Verschiebung der Weltkarte (`$WrapStartFraction`).
 
 ## Profile von Afterburner und FanControl
 

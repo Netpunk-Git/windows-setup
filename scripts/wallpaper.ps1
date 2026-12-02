@@ -1,8 +1,8 @@
 # =====================================================================
 #  Teil: Durchgehendes Wallpaper ueber alle Monitore
-#  - Motiv: "Cosmic Cliffs" im Carinanebel, James Webb Space Telescope
-#    (NIRCam + MIRI), 11264 x 3904 px. Gemeinfrei, Credit: NASA, ESA,
-#    CSA, STScI.
+#  - Motiv: "Earth at Night" (Black Marble 2016), Stadtlichter der Erde
+#    aus Satellitendaten, 13500 x 6750 px. Gemeinfrei, Credit: NASA Earth
+#    Observatory / Joshua Stevens, Suomi NPP VIIRS, Miguel Roman (NASA GSFC).
 #  - Gleicht unterschiedliche Pixeldichten aus: Das Bild wird nach der
 #    echten (physischen) Breite der Monitore aufgeteilt und jede Haelfte
 #    fuer ihren Monitor passend skaliert. So laeuft das Motiv ohne Sprung
@@ -14,7 +14,7 @@
 # =====================================================================
 
 # --- Einstellungen ------------------------------------------------------
-$SourceUrl = 'https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2022/07/STScI-01G8GYD8B1H306SSPR4MY6NGN0.png'
+$SourceUrl = 'https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg'
 
 # Bildschirmdiagonale in Zoll je Aufloesung (fuer die physische Breite)
 $MonitorInches = @{
@@ -28,7 +28,14 @@ $DefaultInches = 27
 $BezelGapMm = 0
 
 # Vertikale Lage des Ausschnitts im Motiv: 0 = oben, 0.5 = Mitte, 1 = unten
-$VerticalFocus = 0.5
+# 0.25 = etwa 67 Grad Nord bis 34 Grad Sued (ohne Arktis und Antarktis)
+$VerticalFocus = 0.25
+
+# Weltkarte horizontal verschieben (0..1 der Bildbreite). Das Bild beginnt dann
+# an dieser Stelle und laeuft am rechten Rand weiter. 0.9444 = Start bei 160 Grad
+# Ost: links Amerika, rechts Europa, Afrika, Asien und Australien. Die Monitorkante
+# liegt bei 20 Grad West im Atlantik statt mitten in Europa. 0 = keine Verschiebung.
+$WrapStartFraction = 0.9444
 
 # --- Pfade --------------------------------------------------------------
 function Say ($m) { Write-Host "  > $m" -ForegroundColor Green }
@@ -37,12 +44,12 @@ function Warn($m) { Write-Host "  ! $m" -ForegroundColor Yellow }
 $cacheDir = Join-Path $env:ProgramData 'windows-setup\wallpaper'
 $outDir   = Join-Path $env:LOCALAPPDATA 'windows-setup'
 New-Item -ItemType Directory -Path $cacheDir, $outDir -Force | Out-Null
-$source = Join-Path $cacheDir 'cosmic-cliffs-webb.png'
+$source = Join-Path $cacheDir ([IO.Path]::GetFileName(([Uri]$SourceUrl).AbsolutePath))
 $output = Join-Path $outDir 'wallpaper-span.png'
 
 # --- Quellbild laden (einmalig, ca. 48 MB) ------------------------------
-if (-not (Test-Path $source) -or (Get-Item $source).Length -lt 10MB) {
-    Say 'Lade Motiv von der NASA (ca. 48 MB) ...'
+if (-not (Test-Path $source) -or (Get-Item $source).Length -lt 1MB) {
+    Say 'Lade Motiv von der NASA ...'
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $old = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
     try { Invoke-WebRequest -Uri $SourceUrl -OutFile $source -UseBasicParsing }
@@ -110,6 +117,15 @@ foreach ($m in $mons) { $m | Add-Member -NotePropertyName PhysY -NotePropertyVal
 
 # --- Ausschnitt im Quellbild ---------------------------------------------
 $src = [System.Drawing.Image]::FromFile($source)
+if ($WrapStartFraction -gt 0) {
+    # Bild ringfoermig verschieben: [Start..Ende] + [0..Start]
+    $x0 = [int]($src.Width * $WrapStartFraction)
+    $shifted = New-Object System.Drawing.Bitmap $src.Width, $src.Height
+    $gs = [System.Drawing.Graphics]::FromImage($shifted)
+    $gs.DrawImage($src, (New-Object System.Drawing.Rectangle 0, 0, ($src.Width - $x0), $src.Height), $x0, 0, ($src.Width - $x0), $src.Height, [System.Drawing.GraphicsUnit]::Pixel)
+    $gs.DrawImage($src, (New-Object System.Drawing.Rectangle ($src.Width - $x0), 0, $x0, $src.Height), 0, 0, $x0, $src.Height, [System.Drawing.GraphicsUnit]::Pixel)
+    $gs.Dispose(); $src.Dispose(); $src = $shifted
+}
 try {
     $aspect = $physW / $physH
     if ($src.Width / $src.Height -gt $aspect) {
