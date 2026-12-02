@@ -84,7 +84,7 @@ Optionen: `-SkipSystem`, `-SkipApps`, `-SkipUser`, `-SkipWallpaper`, `-SkipSoftw
 
 | Programm | Quelle |
 |---|---|
-| Discord, Steam, Battle.net, VLC | winget |
+| Discord, Steam, Battle.net, VLC, 7-Zip, JDownloader 2 | winget |
 | Windhawk (Mods für Windows, z.B. geteilte Taskleiste) | winget `RamenSoftware.Windhawk` |
 | Spotify | winget, als normaler Benutzer (der Installer verweigert Adminrechte) |
 | MSI Center (Monitoring) | winget `MSI.MSICenter` |
