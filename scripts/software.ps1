@@ -11,6 +11,7 @@ $Winget = [ordered]@{
     'Steam'                   = 'Valve.Steam'
     'Battle.net'              = 'Blizzard.BattleNet'
     'VLC'                     = 'VideoLAN.VLC'
+    'Windhawk'                = 'RamenSoftware.Windhawk'
     'MSI Center'              = 'MSI.MSICenter'
     'MSI Afterburner'         = 'Guru3D.Afterburner'
     'RivaTuner Statistics'    = 'Guru3D.RTSS'

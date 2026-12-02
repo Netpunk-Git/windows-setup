@@ -36,13 +36,14 @@ Annahme: Hardware und Softwarekatalog sind unverändert. Genau diese Schritte, i
 12. **MSI Afterburner** öffnen → Einstellungen → Haken bei **Mit Windows starten** einmal entfernen und wieder setzen → OK.
 13. **FanControl** öffnen → PawnIO-Abfrage bestätigen → Einstellungen → **Start with Windows** einschalten.
 14. **Snipping Tool** öffnen → ⋯ → Einstellungen → **Screenshots automatisch speichern** aus.
-15. Einstellungen → Apps → **Standard-Apps**: Brave als Browser und für PDF festlegen.
-16. Anmelden: **Word** und **Teams** mit dem Arbeitskonto, dazu Discord, Steam, Battle.net, Spotify, NVIDIA App und G HUB.
-17. Das Übergangskennwort aus dem Stick ändern (Einstellungen → Konten → Anmeldeoptionen) und die Kopien der Antwortdatei löschen: in PowerShell als Administrator `Remove-Item C:\Windows\Panther\unattend*.xml -Force`.
+15. **Windhawk** öffnen → **Explore** → nach **Taskbar Split** suchen → **Install**. Danach liegen laufende Apps links und angeheftete rechts in der Taskleiste.
+16. Einstellungen → Apps → **Standard-Apps**: Brave als Browser und für PDF festlegen.
+17. Anmelden: **Word** und **Teams** mit dem Arbeitskonto, dazu Discord, Steam, Battle.net, Spotify, NVIDIA App und G HUB.
+18. Das Übergangskennwort aus dem Stick ändern (Einstellungen → Konten → Anmeldeoptionen) und die Kopien der Antwortdatei löschen: in PowerShell als Administrator `Remove-Item C:\Windows\Panther\unattend*.xml -Force`.
 
 **Abschluss**
 
-18. Neu starten und prüfen: Afterburner und FanControl laufen unten rechts im Infobereich, Discord, Steam, Battle.net, Spotify und Teams starten **nicht** mit.
+19. Neu starten und prüfen: Afterburner und FanControl laufen unten rechts im Infobereich, Discord, Steam, Battle.net, Spotify und Teams starten **nicht** mit.
 
 ## Neuinstallation: Stick + ein Befehl (Details)
 
@@ -84,6 +85,7 @@ Optionen: `-SkipSystem`, `-SkipApps`, `-SkipUser`, `-SkipWallpaper`, `-SkipSoftw
 | Programm | Quelle |
 |---|---|
 | Discord, Steam, Battle.net, VLC | winget |
+| Windhawk (Mods für Windows, z.B. geteilte Taskleiste) | winget `RamenSoftware.Windhawk` |
 | Spotify | winget, als normaler Benutzer (der Installer verweigert Adminrechte) |
 | MSI Center (Monitoring) | winget `MSI.MSICenter` |
 | MSI Afterburner + RivaTuner Statistics Server | winget |
