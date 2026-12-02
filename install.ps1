@@ -19,7 +19,10 @@
     -SkipSoftware   keine Standard-Software installieren
     -SkipRestore    Afterburner-/FanControl-Profile nicht zurueckspielen
     -SkipAutostart  Autostart von Discord, Steam & Co. nicht anfassen
+    -SkipWallpaper  Wallpaper nicht setzen
     -SkipUpdates    keine Windows-/Treiber-/Programm-Updates
+    -Only           nur bestimmte Teile, z.B. -Only wallpaper  oder  -Only software,updates
+                    (system, apps, user, wallpaper, software, restore, autostart, updates)
 
   Protokoll: C:\ProgramData\windows-setup\setup.log
   Bewusst ASCII (keine Umlaute) fuer Windows PowerShell 5.1.
@@ -33,11 +36,13 @@ param(
     [switch]$SkipSoftware,
     [switch]$SkipRestore,
     [switch]$SkipAutostart,
-    [switch]$SkipUpdates
+    [switch]$SkipWallpaper,
+    [switch]$SkipUpdates,
+    [string[]]$Only
 )
 
 $ErrorActionPreference = 'Stop'
-$Version = '1.2.0'
+$Version = '1.3.0'
 
 function Step($m) { Write-Host ""; Write-Host "  [ $m ]" -ForegroundColor Green }
 function Say ($m) { Write-Host "  > $m" -ForegroundColor Green }
@@ -82,30 +87,40 @@ try {
         & ([scriptblock]::Create($code))
     }
 
+    # Soll ein Teil laufen? Mit -Only nur die genannten, sonst alle ausser -Skip...
+    function Test-Part([string]$name, [bool]$skip) {
+        if ($Only) { return ($Only -contains $name) }
+        return (-not $skip)
+    }
+
     # --- Teile --------------------------------------------------------
-    if (-not $SkipSystem) {
+    if (Test-Part 'system' $SkipSystem) {
         Step 'System'
         Invoke-Part 'system.ps1'
         Say 'Widgets, KI, Drucker-Ballast, Altlasten, PowerShell 2.0, Treiber vom Stick'
     }
-    if (-not $SkipApps) {
+    if (Test-Part 'apps' $SkipApps) {
         Step 'Apps entfernen'
         Invoke-Part 'apps.ps1'
     }
-    if (-not $SkipUser) {
+    if (Test-Part 'user' $SkipUser) {
         Step 'Benutzer'
         Invoke-Part 'user.ps1'
         Say 'Explorer, Startmenue, Taskleiste, Kontextmenue, Werbung, Tastatur'
     }
-    if (-not $SkipSoftware) {
+    if (Test-Part 'wallpaper' $SkipWallpaper) {
+        Step 'Wallpaper'
+        Invoke-Part 'wallpaper.ps1'
+    }
+    if (Test-Part 'software' $SkipSoftware) {
         Step 'Software'
         Invoke-Part 'software.ps1'
     }
-    if (-not $SkipRestore) {
+    if (Test-Part 'restore' $SkipRestore) {
         Step 'Profile'
         Invoke-Part 'restore.ps1'
     }
-    if (-not $SkipAutostart) {
+    if (Test-Part 'autostart' $SkipAutostart) {
         Step 'Autostart'
         Invoke-Part 'autostart.ps1'
         # Zusaetzlich bei jeder Anmeldung pruefen: Discord & Co. legen ihren
@@ -118,7 +133,7 @@ try {
         Register-ScheduledTask -TaskName 'windows-setup-autostart' -Action $act -Trigger $trg -Principal $prin -Force | Out-Null
         Say 'Discord, Steam, Battle.net, Spotify, Teams: kein Autostart (wird bei jeder Anmeldung geprueft)'
     }
-    if (-not $SkipUpdates) {
+    if (Test-Part 'updates' $SkipUpdates) {
         Step 'Updates'
         Invoke-Part 'updates.ps1'
     }

@@ -65,6 +65,7 @@ Der Stick muss nie neu gebaut werden: Alles, was sich seit Oktober geändert hat
 | System | `scripts/system.ps1` | Richtlinien, KI aus, Drucker-Ballast und Altlasten weg, Treiber vom Stick |
 | Apps | `scripts/apps.ps1` | Vorinstallierte Apps und OneDrive entfernen |
 | Benutzer | `scripts/user.ps1` | Explorer, Startmenü, Taskleiste, Kontextmenü, Tastatur |
+| Wallpaper | `scripts/wallpaper.ps1` | Durchgehendes Wallpaper über beide Monitore |
 | Software | `scripts/software.ps1` | Standard-Software installieren (siehe unten) |
 | Profile | `scripts/restore.ps1` | Afterburner- und FanControl-Einstellungen zurückspielen |
 | Autostart | `scripts/autostart.ps1` | Discord, Steam, Battle.net, Spotify, Teams aus dem Autostart |
@@ -76,7 +77,7 @@ Einzelne Teile überspringen, z.B. nur Updates ohne Software:
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1))) -SkipSoftware -SkipRestore
 ```
 
-Optionen: `-SkipSystem`, `-SkipApps`, `-SkipUser`, `-SkipSoftware`, `-SkipRestore`, `-SkipAutostart`, `-SkipUpdates`. Protokoll: `C:\ProgramData\windows-setup\setup.log`.
+Optionen: `-SkipSystem`, `-SkipApps`, `-SkipUser`, `-SkipWallpaper`, `-SkipSoftware`, `-SkipRestore`, `-SkipAutostart`, `-SkipUpdates`. Mit `-Only` laufen nur die genannten Teile, z.B. `-Only wallpaper`. Protokoll: `C:\ProgramData\windows-setup\setup.log`.
 
 ## Standard-Software
 
@@ -101,6 +102,20 @@ Liste anpassen: `$Winget` in `scripts/software.ps1`.
 ## Kein Autostart
 
 Discord, Steam, Battle.net, Spotify und Teams starten nicht mit Windows, sondern nur, wenn du sie aufrufst. `scripts/autostart.ps1` deaktiviert ihre Autostart-Einträge so wie der Task-Manager. Weil manche Programme den Eintrag erst beim ersten Start anlegen, läuft das Skript zusätzlich bei jeder Anmeldung (geplante Aufgabe `windows-setup-autostart`). Liste anpassen: `$Patterns` in `scripts/autostart.ps1`. Afterburner und FanControl bleiben im Autostart.
+
+## Wallpaper
+
+Ein Motiv durchgehend über beide Monitore: die „Cosmic Cliffs“ im Carinanebel, aufgenommen vom James Webb Space Telescope (NIRCam + MIRI, 11264 × 3904 px). Gemeinfrei, Credit: NASA, ESA, CSA, STScI. Das Skript lädt das Original einmalig von der NASA (ca. 48 MB).
+
+Der 5K- und der 1440p-Monitor sind beide 27 Zoll groß, haben aber unterschiedlich viele Pixel. Damit das Motiv ohne Sprung über die Kante läuft, teilt `scripts/wallpaper.ps1` das Bild nach der echten Breite der Monitore auf und skaliert jede Hälfte für ihren Monitor. Die Anordnung liest es aus den Windows-Anzeigeeinstellungen.
+
+Nur das Wallpaper neu setzen (z.B. nach Änderung der Monitoranordnung), PowerShell mit dem eigenen Konto als Administrator:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Netpunk-Git/windows-setup/main/install.ps1))) -Only wallpaper
+```
+
+Anpassen in `scripts/wallpaper.ps1`: Diagonalen je Auflösung (`$MonitorInches`), Rahmenabstand (`$BezelGapMm`), Bildausschnitt oben/unten (`$VerticalFocus`).
 
 ## Profile von Afterburner und FanControl
 
