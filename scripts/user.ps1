@@ -71,5 +71,35 @@ Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement' 
 Set-Reg 'HKCU:\Control Panel\Keyboard' 'InitialKeyboardIndicators' '2' 'String'
 Set-Reg 'HKCU:\Control Panel\Accessibility\StickyKeys' 'Flags' '506' 'String'
 
+# --- Akzentfarbe: Bernstein #FFB000 (passt zum Brave-Tab) ---------------
+# Wird u.a. vom Windhawk-Theme "Matter" (Kalender/Benachrichtigungen) genutzt.
+# Taskleiste/Start bleiben ungefaerbt (ColorPrevalence 0).
+$accent = @{ R = 0xFF; G = 0xB0; B = 0x00 }
+function Mix([int]$c, [int]$t, [double]$f) { [byte][math]::Round($c + ($t - $c) * $f) }
+$shades = @(
+    @(0.60, 255), @(0.40, 255), @(0.20, 255), @(0, 0),   # hell 3..1, Akzent
+    @(0.20, 0), @(0.40, 0), @(0.60, 0), @(0.80, 0)         # dunkel 1..3, Reserve
+)
+$palette = New-Object byte[] 32
+for ($i = 0; $i -lt 8; $i++) {
+    $f = $shades[$i][0]; $t = $shades[$i][1]
+    $palette[$i * 4]     = Mix $accent.R $t $f
+    $palette[$i * 4 + 1] = Mix $accent.G $t $f
+    $palette[$i * 4 + 2] = Mix $accent.B $t $f
+    $palette[$i * 4 + 3] = 0
+}
+$abgr = [BitConverter]::ToInt32([byte[]]($accent.R, $accent.G, $accent.B, 0xFF), 0)
+$argb = [BitConverter]::ToInt32([byte[]]($accent.B, $accent.G, $accent.R, 0xC4), 0)
+$acc = "$exp\Accent"
+Set-Reg $acc 'AccentPalette' $palette 'Binary'
+Set-Reg $acc 'AccentColorMenu' $abgr
+Set-Reg $acc 'StartColorMenu' $abgr
+Set-Reg 'HKCU:\Software\Microsoft\Windows\DWM' 'AccentColor' $abgr
+Set-Reg 'HKCU:\Software\Microsoft\Windows\DWM' 'ColorizationColor' $argb
+Set-Reg 'HKCU:\Software\Microsoft\Windows\DWM' 'ColorizationAfterglow' $argb
+Set-Reg 'HKCU:\Software\Microsoft\Windows\DWM' 'ColorPrevalence' 0
+Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'ColorPrevalence' 0
+Set-Reg 'HKCU:\Control Panel\Desktop' 'AutoColorization' 0
+
 # --- Explorer neu starten, damit alles sofort greift --------------------
 Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
