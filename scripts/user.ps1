@@ -28,6 +28,8 @@ Set-Reg $adv 'Start_AccountNotifications' 0
 # --- Explorer -----------------------------------------------------------
 # Versteckte Dateien und Dateiendungen anzeigen, startet mit "Dieser PC"
 Set-Reg $adv 'Hidden' 1
+# Geschuetzte Systemdateien (desktop.ini, Thumbs.db) trotzdem ausblenden
+Set-Reg $adv 'ShowSuperHidden' 0
 Set-Reg $adv 'HideFileExt' 0
 Set-Reg $adv 'LaunchTo' 1
 Set-Reg $exp 'ShowRecent' 0
