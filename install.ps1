@@ -42,7 +42,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Version = '1.3.0'
+$Version = '1.3.1'
 
 function Step($m) { Write-Host ""; Write-Host "  [ $m ]" -ForegroundColor Green }
 function Say ($m) { Write-Host "  > $m" -ForegroundColor Green }
@@ -84,7 +84,8 @@ try {
     function Invoke-Part([string]$file) {
         $code = Get-Content -Path (Join-Path $Src "scripts\$file") -Raw
         $ErrorActionPreference = 'Continue'
-        & ([scriptblock]::Create($code))
+        try { & ([scriptblock]::Create($code)) }
+        catch { Write-Host "  ! Fehler in $file - weiter mit dem naechsten Teil: $($_.Exception.Message)" -ForegroundColor Yellow }
     }
 
     # Soll ein Teil laufen? Mit -Only nur die genannten, sonst alle ausser -Skip...
